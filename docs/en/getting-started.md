@@ -2,19 +2,18 @@
 
 ## 1. Start the Service First
 
-BatteryRecorder relies on a separate service process to collect data.
-If the home screen is not connected to the service, follow its instructions and choose a startup mode:
+Choose Root or ADB on the home screen or during initial setup. Use App mode only if the privileged service cannot access the required low-level APIs.
 
-- Start (Root)
-- Start (ADB), preferably with the `nohup` command
-- Start (Accessibility)
+- **Root or ADB** records in a separate privileged process. You can close the app. For ADB, use the command with `nohup` when possible.
+- **App** starts a foreground service in BatteryRecorder and uses Android system APIs. Allow the app to run in the background.
 
-> [!NOTE]
-> - The Accessibility service uses system APIs. It offers strong compatibility, but has higher overhead and is harder to keep alive.
->
-> - The Root and ADB services access low-level APIs directly. They have lower overhead, run in a privileged process, and do not require the app to remain active in the background.
->
-> **Only use Start (Accessibility) when the Root or ADB service cannot access the required low-level APIs.**
+### Using App mode
+
+1. Choose **App**, grant BatteryRecorder **usage access** in system settings, and return to the app. Revoking access stops recording and saves the record. Start recording again manually after restoring access.
+2. Allow notifications to see live power readings. Each App session starts with live notifications enabled. Turning live readings off leaves a basic foreground service notification. Recording works even if you deny notification permission.
+3. Optionally enable **Accessibility enhancement** under Recording & sampling in Settings. When connected, it takes priority for foreground app detection and hosts the power overlay. Otherwise, BatteryRecorder uses usage events for detection and needs permission to display the overlay over other apps.
+
+During App recording, Accessibility enhancement also keeps a 0×0 accessibility window to support background operation. It removes the window when recording stops, when Root or ADB takes over, or when accessibility disconnects.
 
 ## 2. Confirm Recording on the Home Screen
 
@@ -41,8 +40,8 @@ Open Settings and check these items first:
 - To change the theme, open Theme settings under General
 - To exclude games or other high-load apps, read [Excluding High-load Apps](high-load-apps.md)
 - To adjust sampling, writing, or segmentation, open Recording & sampling in Settings
-- If screen state or foreground app detection is incorrect, open Compatibility settings under Recording & sampling and enable the corresponding polling option
-- If no notification appears after enabling Realtime notification, open Manage Shell notification under Notifications & alerts and check whether the system disabled Shell notifications
+- If screen state detection is incorrect, enable screen state polling in Compatibility settings under Recording & sampling. For foreground app detection, enable foreground app polling in Root or ADB mode, or Accessibility enhancement in App mode
+- If no notification appears after enabling Realtime notification, open Notifications & alerts. Choose Manage app notifications in App mode or Manage Shell notification in Root or ADB mode
 - To adjust log retention or log level, open the Logs section
 - To understand prediction results, read [Battery Life Prediction](prediction.md)
 - To manage history files, read [History](history.md)
